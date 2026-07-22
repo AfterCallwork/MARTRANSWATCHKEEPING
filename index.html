@@ -92,6 +92,42 @@
     font-size:13px;
     font-weight:600;
   }
+  .name-field{
+    max-width:340px;
+    margin:0 auto 24px;
+    text-align:left;
+  }
+  .name-field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    margin-bottom:8px;
+  }
+  .name-field input{
+    width:100%;
+    background:rgba(255,255,255,0.04);
+    border:1.5px solid rgba(201,220,232,0.25);
+    color:#fff;
+    font-size:15px;
+    padding:12px 14px;
+    border-radius:10px;
+    outline:none;
+    transition:border-color 0.15s ease;
+  }
+  .name-field input::placeholder{color:rgba(201,220,232,0.4);}
+  .name-field input:focus{border-color:var(--teal-light);}
+  .name-field input.invalid{border-color:var(--danger);}
+  .name-error{
+    display:none;
+    font-size:12.5px;
+    color:#ff9d9a;
+    margin-top:7px;
+  }
+  .name-error.show{display:block;}
+
   button.primary{
     background:linear-gradient(135deg, var(--gold) 0%, #c8931f 100%);
     color:#0a1520;
@@ -128,6 +164,9 @@
   }
   .q-counter{
     font-size:13px;color:var(--gold-soft);font-weight:700;letter-spacing:0.5px;
+  }
+  .student-tag{
+    font-size:12px;color:var(--fog);opacity:0.75;margin-top:2px;
   }
   .timer-wrap{
     display:flex;align-items:center;gap:8px;
@@ -225,6 +264,14 @@
 
   /* Results */
   #result-screen{display:none;text-align:center;}
+  .result-name{
+    font-size:14px;
+    color:var(--gold-soft);
+    font-weight:700;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
   .score-circle{
     width:150px;height:150px;border-radius:50%;
     margin:10px auto 18px;
@@ -269,12 +316,20 @@
       <span class="badge">Randomized every attempt</span>
       <span class="badge">Higher-Order Thinking</span>
     </div>
+    <div class="name-field">
+      <label for="student-name">Cadet's Name</label>
+      <input type="text" id="student-name" placeholder="Enter your full name" autocomplete="off">
+      <div class="name-error" id="name-error">Please enter your name before starting the watch.</div>
+    </div>
     <button class="primary" id="start-btn">Start the Watch ▸</button>
   </div>
 
   <div id="quiz-screen">
     <div class="top-bar">
-      <div class="q-counter" id="q-counter">Question 1 / 45</div>
+      <div>
+        <div class="q-counter" id="q-counter">Question 1 / 45</div>
+        <div class="student-tag" id="student-tag"></div>
+      </div>
       <div class="timer-wrap">
         <div class="timer-ring">
           <svg width="34" height="34" viewBox="0 0 34 34">
@@ -300,6 +355,7 @@
 
   <div id="result-screen">
     <div class="card">
+      <div class="result-name" id="result-name"></div>
       <div class="score-circle">
         <div class="pct" id="score-pct">0%</div>
         <div class="frac" id="score-frac">0 / 45</div>
@@ -699,6 +755,7 @@ let timeLeft = 30;
 const TOTAL_TIME = 30;
 const CIRC = 87.96;
 let answered = false;
+let studentName = '';
 
 const startScreen = document.getElementById('start-screen');
 const quizScreen = document.getElementById('quiz-screen');
@@ -725,6 +782,19 @@ function buildQuizSet(){
 }
 
 function startQuiz(){
+  const nameInput = document.getElementById('student-name');
+  const name = nameInput.value.trim();
+  if(!name){
+    nameInput.classList.add('invalid');
+    document.getElementById('name-error').classList.add('show');
+    nameInput.focus();
+    return;
+  }
+  nameInput.classList.remove('invalid');
+  document.getElementById('name-error').classList.remove('show');
+  studentName = name;
+  document.getElementById('student-tag').textContent = `Cadet: ${studentName}`;
+
   buildQuizSet();
   currentIndex = 0;
   score = 0;
@@ -839,6 +909,7 @@ function showResults(){
   resultScreen.style.display='block';
   document.getElementById('progress-fill').style.width='100%';
   const pct = Math.round((score/quizQuestions.length)*100);
+  document.getElementById('result-name').textContent = studentName;
   document.getElementById('score-pct').textContent = pct+'%';
   document.getElementById('score-frac').textContent = `${score} / ${quizQuestions.length}`;
   let msg;
@@ -849,6 +920,9 @@ function showResults(){
   document.getElementById('result-msg').textContent = msg;
 }
 
+document.getElementById('student-name').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter') startQuiz();
+});
 document.getElementById('start-btn').addEventListener('click', startQuiz);
 document.getElementById('next-btn').addEventListener('click', nextQuestion);
 document.getElementById('retry-btn').addEventListener('click', startQuiz);
