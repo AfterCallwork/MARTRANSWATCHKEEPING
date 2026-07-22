@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watchkeeping &amp; Bridge Communication Quiz — Maritime Transportation 11</title>
+<style>
+  :root{
+    --navy-deep:#04101d;
+    --navy:#0a2540;
+    --teal:#0f766e;
+    --teal-light:#2dd4bf;
+    --midnight:#0b1f33;
+    --gold:#e0b13c;
+    --gold-soft:#f2d488;
+    --fog:#c9dce8;
+    --danger:#d9534f;
+    --good:#2dd4bf;
+    --card-bg:rgba(10,37,64,0.72);
+    --line:rgba(224,177,60,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    font-family:'Segoe UI',Verdana,Tahoma,sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(15,118,110,0.35), transparent 45%),
+      radial-gradient(circle at 90% 100%, rgba(224,177,60,0.12), transparent 40%),
+      linear-gradient(180deg, var(--navy-deep) 0%, var(--midnight) 55%, var(--navy-deep) 100%);
+    color:var(--fog);
+    display:flex;
+    justify-content:center;
+    padding:24px 14px 60px;
+  }
+  .wrap{width:100%;max-width:780px;}
+
+  /* Header */
+  header{
+    text-align:center;
+    padding:18px 14px 20px;
+    border-bottom:2px solid var(--line);
+    margin-bottom:20px;
+    position:relative;
+  }
+  .eyebrow{
+    letter-spacing:3px;
+    font-size:12px;
+    color:var(--gold-soft);
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  h1{
+    margin:8px 0 6px;
+    font-size:26px;
+    color:#fff;
+    font-weight:800;
+    line-height:1.3;
+  }
+  .subtitle{
+    font-size:14px;
+    color:var(--fog);
+    opacity:0.85;
+  }
+  .wave{
+    position:absolute;
+    bottom:-2px;left:0;right:0;
+    height:6px;
+    background:repeating-linear-gradient(90deg, var(--teal-light) 0 14px, transparent 14px 28px);
+    opacity:0.6;
+  }
+
+  /* Start screen */
+  #start-screen{
+    background:var(--card-bg);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:32px 26px;
+    text-align:center;
+  }
+  #start-screen p{line-height:1.7;font-size:15px;}
+  .badge-row{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    margin:20px 0 26px;
+  }
+  .badge{
+    background:rgba(45,212,191,0.1);
+    border:1px solid rgba(45,212,191,0.4);
+    color:var(--teal-light);
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+  }
+  button.primary{
+    background:linear-gradient(135deg, var(--gold) 0%, #c8931f 100%);
+    color:#0a1520;
+    border:none;
+    padding:15px 34px;
+    font-size:16px;
+    font-weight:800;
+    border-radius:10px;
+    cursor:pointer;
+    letter-spacing:0.5px;
+    box-shadow:0 6px 18px rgba(224,177,60,0.25);
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(224,177,60,0.35);}
+  button.primary:active{transform:translateY(0);}
+  button.ghost{
+    background:transparent;
+    border:1.5px solid var(--teal-light);
+    color:var(--teal-light);
+    padding:12px 28px;
+    font-size:15px;
+    font-weight:700;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:12px;
+  }
+  button.ghost:hover{background:rgba(45,212,191,0.1);}
+
+  /* Quiz screen */
+  #quiz-screen{display:none;}
+  .top-bar{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;flex-wrap:wrap;gap:10px;
+  }
+  .q-counter{
+    font-size:13px;color:var(--gold-soft);font-weight:700;letter-spacing:0.5px;
+  }
+  .timer-wrap{
+    display:flex;align-items:center;gap:8px;
+  }
+  #timer-num{
+    font-variant-numeric:tabular-nums;
+    font-size:18px;font-weight:800;color:var(--fog);
+    min-width:26px;text-align:right;
+  }
+  .timer-ring{
+    width:34px;height:34px;
+    position:relative;
+  }
+  .timer-ring svg{transform:rotate(-90deg);}
+  .timer-ring circle{
+    fill:none;stroke-width:4;
+  }
+  .timer-bg{stroke:rgba(255,255,255,0.12);}
+  .timer-fg{
+    stroke:var(--teal-light);
+    stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear, stroke 0.3s ease;
+  }
+
+  .progress-track{
+    height:6px;border-radius:4px;background:rgba(255,255,255,0.08);
+    overflow:hidden;margin-bottom:22px;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,var(--teal-light),var(--gold));
+    width:0%;transition:width 0.35s ease;
+  }
+
+  .card{
+    background:var(--card-bg);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:26px 24px;
+  }
+  .q-text{
+    font-size:17px;
+    line-height:1.55;
+    color:#fff;
+    margin:0 0 20px;
+    font-weight:600;
+  }
+  .choices{display:flex;flex-direction:column;gap:12px;}
+  .choice{
+    text-align:left;
+    background:rgba(255,255,255,0.03);
+    border:1.5px solid rgba(201,220,232,0.18);
+    color:var(--fog);
+    padding:14px 16px;
+    border-radius:10px;
+    font-size:14.5px;
+    line-height:1.5;
+    cursor:pointer;
+    display:flex;gap:12px;align-items:flex-start;
+    transition:border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .choice:hover{border-color:var(--teal-light);background:rgba(45,212,191,0.06);}
+  .choice .letter{
+    flex:0 0 auto;
+    width:26px;height:26px;border-radius:50%;
+    background:rgba(224,177,60,0.15);
+    border:1.5px solid var(--gold-soft);
+    color:var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;font-weight:800;
+  }
+  .choice.correct{
+    border-color:var(--good);background:rgba(45,212,191,0.14);
+  }
+  .choice.correct .letter{background:var(--good);border-color:var(--good);color:#04241f;}
+  .choice.wrong{
+    border-color:var(--danger);background:rgba(217,83,79,0.12);
+  }
+  .choice.wrong .letter{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .choice.disabled{cursor:default;}
+  .choice.dim{opacity:0.55;}
+
+  .feedback{
+    margin-top:16px;
+    font-size:13.5px;
+    padding:12px 14px;
+    border-radius:8px;
+    display:none;
+    line-height:1.5;
+  }
+  .feedback.show{display:block;}
+  .feedback.ok{background:rgba(45,212,191,0.12);border:1px solid rgba(45,212,191,0.4);color:var(--teal-light);}
+  .feedback.no{background:rgba(217,83,79,0.12);border:1px solid rgba(217,83,79,0.4);color:#ff9d9a;}
+
+  .next-row{display:flex;justify-content:flex-end;margin-top:18px;}
+
+  /* Results */
+  #result-screen{display:none;text-align:center;}
+  .score-circle{
+    width:150px;height:150px;border-radius:50%;
+    margin:10px auto 18px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%, rgba(45,212,191,0.18), rgba(10,37,64,0.9));
+    border:3px solid var(--gold);
+  }
+  .score-circle .pct{font-size:34px;font-weight:800;color:#fff;}
+  .score-circle .frac{font-size:13px;color:var(--fog);opacity:0.85;}
+  #result-msg{font-size:15px;line-height:1.6;margin:10px 0 22px;}
+  .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+  footer{
+    text-align:center;margin-top:26px;font-size:12px;color:rgba(201,220,232,0.4);
+  }
+
+  @media (max-width:480px){
+    h1{font-size:21px;}
+    .card{padding:20px 16px;}
+    .q-text{font-size:15.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Grade 11 · Maritime Transportation (Support Level)</div>
+    <h1>Watchkeeping, Steering &amp; Shipboard Communication</h1>
+    <div class="subtitle">A 45-item bridge-team readiness check · 30 seconds per question</div>
+    <div class="wave"></div>
+  </header>
+
+  <div id="start-screen">
+    <p>This quiz checks how well you can <strong>apply</strong> what you know about safe watchkeeping,
+    steering modes, the magnetic compass, and — especially — shipboard communication equipment,
+    to real bridge situations. Read each scenario carefully. Some choices sound very detailed and official,
+    but the longest answer is not always the right one.</p>
+    <div class="badge-row">
+      <span class="badge">45 Questions</span>
+      <span class="badge">30 sec / question</span>
+      <span class="badge">Randomized every attempt</span>
+      <span class="badge">Higher-Order Thinking</span>
+    </div>
+    <button class="primary" id="start-btn">Start the Watch ▸</button>
+  </div>
+
+  <div id="quiz-screen">
+    <div class="top-bar">
+      <div class="q-counter" id="q-counter">Question 1 / 45</div>
+      <div class="timer-wrap">
+        <div class="timer-ring">
+          <svg width="34" height="34" viewBox="0 0 34 34">
+            <circle class="timer-bg" cx="17" cy="17" r="14"></circle>
+            <circle class="timer-fg" id="timer-circle" cx="17" cy="17" r="14"
+              stroke-dasharray="87.96" stroke-dashoffset="0"></circle>
+          </svg>
+        </div>
+        <span id="timer-num">30</span>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="card">
+      <p class="q-text" id="q-text"></p>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="next-row">
+        <button class="primary" id="next-btn" style="display:none;">Next Question ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen">
+    <div class="card">
+      <div class="score-circle">
+        <div class="pct" id="score-pct">0%</div>
+        <div class="frac" id="score-frac">0 / 45</div>
+      </div>
+      <p id="result-msg"></p>
+      <div class="btn-row">
+        <button class="primary" id="retry-btn">Retry — New Order ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Maritime Transportation 11 — Bridge Watchkeeping Series · Prepared by K. Rocero</footer>
+</div>
+
+<script>
+/* ===================== QUESTION BANK (45 items) ===================== */
+const QUESTION_BANK = [
+
+// ---- A. Information Required to Maintain a Safe Watch ----
+{q:"Before assuming a navigational watch, an officer must be briefed on several key details. Which of the following is MOST essential to confirm before taking over?",
+ choices:[
+  "The ship's current position, course, speed, and any nearby traffic or hazards",
+  "The name of the shipping company that owns the vessel",
+  "The number of years the previous watchkeeper has worked at sea",
+  "The complete list of every port the ship has visited so far, including cargo loaded and unloaded at each one, and the weather encountered along the entire voyage"
+ ], correct:0},
+
+{q:"A relieving officer notices the weather is worsening while taking over the watch. What should they do first?",
+ choices:[
+  "Confirm the change with the OOW and note it in the deck log before proceeding",
+  "Wait until the end of the watch to mention it",
+  "Ignore it since the previous officer already checked it",
+  "Immediately change the ship's course without informing anyone, assuming that quick independent action to avoid the worsening weather is always the safest choice for the vessel"
+ ], correct:0},
+
+{q:"Which situation shows that a watch is NOT yet safe to be relieved?",
+ choices:[
+  "The reliever's eyes have not yet adjusted to the darkness of the bridge",
+  "The reliever has already reviewed the deck log",
+  "The reliever is aware of the ship's course",
+  "The reliever has confirmed the ship's position, checked nearby traffic, and reviewed the weather forecast for the next several hours before formally taking charge"
+ ], correct:0},
+
+// ---- B. Relief, Handover, Maintenance of the Watch ----
+{q:"During handover, the outgoing officer reports an unusual engine noise that hasn't been fully checked. What should the relieving officer do?",
+ choices:[
+  "Ask for full details and confirm the issue is being monitored before accepting the watch",
+  "Accept the watch immediately since the noise is not urgent",
+  "Report it to the captain only after the watch ends",
+  "Dismiss the concern completely and begin the watch as normal, trusting that the engine department will notice and fix any problem on its own without coordinating with the bridge"
+ ], correct:0},
+
+{q:"Which action BEST supports proper maintenance of the watch while underway?",
+ choices:[
+  "Regularly checking position, traffic, and equipment status throughout the watch",
+  "Leaving the bridge unattended briefly to rest",
+  "Reviewing the log only at the start of the watch",
+  "Recording all observations only at the very end of the watch to avoid disturbing concentration, relying on memory to recall changes that happened hours earlier"
+ ], correct:0},
+
+{q:"An officer arrives late for a scheduled relief. What is the correct thing for the officer currently on watch to do?",
+ choices:[
+  "Continue keeping a safe and proper watch until relief is properly turned over",
+  "Leave the bridge since the shift has technically ended",
+  "Ask another crew member unfamiliar with navigation to take charge temporarily",
+  "Hand over all responsibilities verbally over the radio right away, without waiting for the reliever to arrive and personally verify the ship's position and surrounding traffic"
+ ], correct:0},
+
+{q:"Why is it important for the relieving officer to personally verify the ship's position before taking charge?",
+ choices:[
+  "To make sure the new officer has an accurate understanding of the vessel's actual situation",
+  "Because it is required only when entering port",
+  "To avoid having to write in the deck log",
+  "Because relying on someone else's report is always just as fast and accurate, making personal verification only a formality required by regulation"
+ ], correct:0},
+
+// ---- C. Different Steering Modes ----
+{q:"A vessel is on a long, open-sea passage with little traffic. Which steering mode is MOST appropriate?",
+ choices:[
+  "Automatic (Auto) pilot mode",
+  "Non-Follow-Up (NFU) mode",
+  "Manual (Helm) steering",
+  "A constant rotation between all three steering modes every few minutes so the helmsman stays alert during the long, monotonous passage"
+ ], correct:0},
+
+{q:"In which situation would Manual (Helm) steering be MOST necessary?",
+ choices:[
+  "Navigating in congested waters or during close-quarters maneuvering",
+  "Cruising in open ocean with no other vessels nearby",
+  "During routine equipment testing at anchor",
+  "Whenever the weather is calm and clear, since manual steering is generally the safest option in all conditions regardless of traffic"
+ ], correct:0},
+
+{q:"What is a key characteristic of Non-Follow-Up (NFU) steering mode?",
+ choices:[
+  "The rudder moves only while the control lever is held, and returns to amidships when released",
+  "The rudder automatically returns to the last ordered course on its own",
+  "The system requires no helmsman input at all",
+  "The ship's heading is permanently fixed, and the rudder physically locks until an engineer manually resets the autopilot with specialized tools"
+ ], correct:0},
+
+{q:"Why might a bridge team switch from Auto mode to NFU mode when approaching a harbor?",
+ choices:[
+  "To gain more direct, immediate control over the rudder during close maneuvering",
+  "Because NFU mode uses less fuel",
+  "Because Auto mode is not allowed near land",
+  "Because NFU mode automatically calculates and follows the safest route into port without any instructions from the OOW or helmsman"
+ ], correct:0},
+
+// ---- D. Change-over Procedures: Auto Pilot <-> Hand Steering ----
+{q:"What is the FIRST step before switching from automatic pilot to hand steering?",
+ choices:[
+  "Informing the OOW and making sure a helmsman is ready at the wheel",
+  "Turning off all bridge equipment",
+  "Increasing the vessel's speed",
+  "Recording the change only in the engine log book, since the deck log is not typically used for steering mode changes"
+ ], correct:0},
+
+{q:"Why should change-over drills between auto and hand steering be practiced regularly?",
+ choices:[
+  "So the crew can react quickly and safely if the autopilot fails unexpectedly",
+  "Because it is only required once a year",
+  "Because auto steering is rarely used on modern ships",
+  "Because regular drills mainly exist to satisfy paperwork requirements rather than to prepare the crew for a real equipment failure at sea"
+ ], correct:0},
+
+{q:"During change-over from hand steering back to automatic pilot, what should be confirmed?",
+ choices:[
+  "That the ship is steady on the desired course before engaging the autopilot",
+  "That the engine is stopped",
+  "That the anchor is ready",
+  "That every crew member on board, including those off duty, has been individually notified before the change is allowed to take place"
+ ], correct:0},
+
+// ---- E. Use of Magnetic Compass ----
+{q:"Why is the magnetic compass still kept on modern ships despite advanced electronic navigation systems?",
+ choices:[
+  "It serves as a reliable backup that works without electrical power",
+  "It is more accurate than GPS",
+  "It is required only for decoration on the bridge",
+  "It is used exclusively during cargo operations and has no real navigational function once the ship leaves port, according to older maritime traditions"
+ ], correct:0},
+
+{q:"What could cause an error in magnetic compass readings?",
+ choices:[
+  "Nearby magnetic materials or electrical equipment on the ship",
+  "Calm sea conditions",
+  "Clear weather",
+  "The natural aging of the compass glass covering, which some sailors believe affects accuracy over time even though this has no real scientific basis"
+ ], correct:0},
+
+{q:"How can the officer of the watch check that the magnetic compass is functioning correctly?",
+ choices:[
+  "By comparing it regularly with the gyrocompass and noting any consistent difference",
+  "By shaking the compass gently",
+  "By checking it only once at the start of the voyage",
+  "By fully disassembling the compass housing every watch to physically inspect the needle for damage or wear"
+ ], correct:0},
+
+// ---- F. Shipboard Communication Equipment (heavier weight) ----
+{q:"Which internal communication device is MOST practical for quick, mobile communication between crew members working in different parts of the ship?",
+ choices:[
+  "Walkie-talkie",
+  "Satellite phone",
+  "VHF radio",
+  "A ship-wide public address announcement that must be scheduled in advance, even when only two people need to briefly exchange information"
+ ], correct:0},
+
+{q:"What is the main purpose of a talk-back system on board?",
+ choices:[
+  "To allow direct two-way voice communication between specific fixed locations, such as the bridge and engine room",
+  "To broadcast music throughout the ship",
+  "To record conversations for later review",
+  "To automatically translate communication between crew members who speak different languages using built-in software"
+ ], correct:0},
+
+{q:"Why would a ship's intercom system be used instead of a walkie-talkie in certain situations?",
+ choices:[
+  "Because it connects fixed stations directly without crew members needing to carry a device",
+  "Because it works over longer distances than satellite communication",
+  "Because it does not require any wiring",
+  "Because intercoms are generally considered obsolete on modern ships and are mostly kept only as a historical feature"
+ ], correct:0},
+
+{q:"A crew member needs to contact another department that has a fixed phone extension. Which device is MOST appropriate?",
+ choices:[
+  "Shipboard telephone",
+  "VHF radio",
+  "Satellite communication",
+  "A walkie-talkie set permanently to the international emergency channel, since all departments supposedly monitor this channel for routine conversations"
+ ], correct:0},
+
+{q:"Which of these is an example of INTERNAL shipboard communication equipment?",
+ choices:[
+  "Telephone",
+  "VHF radio",
+  "Satellite communication",
+  "A dedicated long-range antenna system used exclusively for contacting shore-based authorities and other vessels many nautical miles away"
+ ], correct:0},
+
+{q:"Which of these is an example of EXTERNAL shipboard communication equipment?",
+ choices:[
+  "VHF radio",
+  "Intercom",
+  "Talk-back system",
+  "A wired handset connecting only the captain's cabin to the officer's mess room for private conversations during meal times"
+ ], correct:0},
+
+{q:"Why is VHF radio commonly used for communication between nearby vessels?",
+ choices:[
+  "It allows short-range, real-time voice communication essential for navigational safety",
+  "It requires a satellite connection to function",
+  "It can only be used while the ship is docked",
+  "It replaces the need for all other communication equipment on board, including internal systems used between the bridge and engine room"
+ ], correct:0},
+
+{q:"What is the main advantage of satellite communication over VHF radio?",
+ choices:[
+  "It allows communication over very long distances, even in open ocean far from other stations",
+  "It is completely free to use",
+  "It works only within a few nautical miles",
+  "It automatically manages the ship's steering and navigation whenever the ship loses contact with nearby vessels or shore stations"
+ ], correct:0},
+
+{q:"During an emergency, why is it important that shipboard communication equipment is tested and maintained regularly?",
+ choices:[
+  "To ensure it works reliably when it is needed most",
+  "To comply with company logo display requirements",
+  "To reduce the ship's fuel consumption",
+  "Because equipment testing is mainly done to impress passengers and outside inspectors rather than for genuine operational safety"
+ ], correct:0},
+
+{q:"A crew member on deck needs to alert the bridge immediately about a hazard nearby. Which communication method is generally FASTEST for this purpose?",
+ choices:[
+  "Walkie-talkie",
+  "Sending a written note",
+  "Waiting to report at the next watch handover",
+  "Sending an email to the ship's office to be forwarded to the bridge team once it is next checked, which may take a while"
+ ], correct:0},
+
+{q:"Which best describes a limitation of walkie-talkies compared to satellite communication?",
+ choices:[
+  "Their range is limited to shorter distances",
+  "They cannot be used indoors",
+  "They require an internet connection",
+  "They are entirely unable to function in any weather condition, including calm, clear days, which severely restricts their use even for basic tasks"
+ ], correct:0},
+
+{q:"Why might a ship maintain BOTH internal and external communication systems instead of relying on just one type?",
+ choices:[
+  "Because different situations call for different ranges and purposes of communication",
+  "Because regulations require exactly two systems, no more or less",
+  "Because internal systems are always cheaper to install",
+  "Because having multiple systems lets the crew choose whichever one looks the most modern during ship inspections"
+ ], correct:0},
+
+{q:"What should a watchkeeper do if the primary communication equipment (e.g., VHF) suddenly fails during watch?",
+ choices:[
+  "Immediately report the failure and switch to a backup means of communication",
+  "Wait for the next scheduled maintenance to report it",
+  "Ignore it since communication is not a priority during watch",
+  "Attempt to personally repair the internal wiring of the equipment before reporting it to anyone else on board, even without proper training"
+ ], correct:0},
+
+{q:"Which internal communication tool is typically installed between fixed locations like the bridge, engine control room, and steering gear room?",
+ choices:[
+  "Intercom",
+  "Satellite phone",
+  "Walkie-talkie",
+  "VHF radio, which is generally intended for communication with other ships and shore stations rather than between fixed internal locations onboard"
+ ], correct:0},
+
+// ---- G. Closed-loop Communication ----
+{q:"What is the purpose of closed-loop communication on the bridge?",
+ choices:[
+  "To confirm that a message was received and understood correctly by repeating it back",
+  "To keep conversations private between two officers",
+  "To speed up communication by skipping confirmation",
+  "To allow messages to be sent automatically without any verbal repetition, since digital systems are considered accurate enough on their own"
+ ], correct:0},
+
+{q:"An OOW gives a steering order to the helmsman. Which response demonstrates correct closed-loop communication?",
+ choices:[
+  "The helmsman repeats the order back before executing it",
+  "The helmsman executes the order silently",
+  "The helmsman writes the order in the log only",
+  "The helmsman waits for a second confirmation from a different officer before doing anything, even though the original order was already clear"
+ ], correct:0},
+
+// ---- H. Internal Communication and Alarm Systems ----
+{q:"Why are alarm systems considered an important part of shipboard internal communication?",
+ choices:[
+  "They immediately alert crew to emergencies that require urgent attention",
+  "They replace the need for verbal communication entirely",
+  "They are used only during scheduled drills",
+  "They are mainly installed to meet decorative requirements set by classification societies rather than to serve a real alerting function"
+ ], correct:0},
+
+{q:"What should a crew member do immediately upon hearing a general alarm?",
+ choices:[
+  "Follow the ship's emergency procedures for that specific alarm signal",
+  "Continue regular duties until told otherwise",
+  "Wait for a follow-up announcement before reacting",
+  "Independently decide on the best personal course of action based on individual judgment, without referring to the ship's established emergency procedures"
+ ], correct:0},
+
+// ---- I. Understanding Orders and Communicating with the OOW ----
+{q:"Why must a watch officer clearly understand orders given by the OOW before acting?",
+ choices:[
+  "To avoid mistakes that could compromise the safety of the ship",
+  "Because OOW orders are optional suggestions",
+  "Because miscommunication is rarely a safety issue",
+  "Because orders from the OOW are generally symbolic and mainly meant to establish authority rather than convey specific instructions"
+ ], correct:0},
+
+{q:"If a watch officer is unsure about an order from the OOW, what is the BEST course of action?",
+ choices:[
+  "Ask for clarification immediately",
+  "Guess the intended meaning and proceed",
+  "Ignore the order until it is repeated",
+  "Carry out an alternative action based on what seems reasonable, without confirming it with the OOW, since asking might seem like a sign of poor competence"
+ ], correct:0},
+
+// ---- J. Overview of Deck Watchkeeping Duties ----
+{q:"Which of the following is a KEY duty of deck watchkeeping while the ship is AT SEA?",
+ choices:[
+  "Ensuring safe navigation and monitoring for hazards",
+  "Cleaning the galley",
+  "Preparing meals for the crew",
+  "Performing full engine maintenance checks, which are typically the responsibility of the engine department rather than deck watchkeeping"
+ ], correct:0},
+
+{q:"What is a primary responsibility of the deck watch while the vessel is AT ANCHOR?",
+ choices:[
+  "Monitoring the ship's position to ensure the anchor is holding",
+  "Steering the ship continuously",
+  "Conducting cargo operations only",
+  "Performing full navigational passage planning for future voyages, which is usually carried out separately by the officers before departure"
+ ], correct:0},
+
+{q:"Which task is typically part of deck watchkeeping duties while the ship is IN PORT?",
+ choices:[
+  "Monitoring mooring lines and gangway security",
+  "Adjusting the ship's compass calibration",
+  "Operating the autopilot system",
+  "Continuously changing the ship's steering mode between auto, manual, and NFU throughout the entire time the ship remains docked"
+ ], correct:0},
+
+{q:"Why is it important for deck watchkeepers to remain alert to changing conditions across all situations (sea, anchor, port)?",
+ choices:[
+  "Because risks and priorities differ depending on the ship's situation",
+  "Because watchkeeping duties are identical in every situation",
+  "Because alertness is only required during nighttime watches",
+  "Because regulations mandate a fixed schedule of watch rotations that does not vary regardless of the ship's current activity"
+ ], correct:0},
+
+// ---- K. Fire Patrol System ----
+{q:"What is the main purpose of a fire patrol (roving watch) on board?",
+ choices:[
+  "To detect early signs of fire in areas not covered by fixed detection systems",
+  "To replace the need for fire alarms",
+  "To perform routine cleaning duties",
+  "To conduct a full inventory count of all firefighting equipment every single time the roving patrol passes through a compartment"
+ ], correct:0},
+
+{q:"Which action is part of 'detecting' during a fire patrol?",
+ choices:[
+  "Checking for unusual smoke, smell, or heat in different compartments",
+  "Operating the ship's steering system",
+  "Communicating only with the engine room",
+  "Filling out lengthy administrative reports summarizing the ship's overall safety culture and long-term regulatory compliance"
+ ], correct:0},
+
+{q:"After a fire patrol identifies a potential hazard, what should happen NEXT?",
+ choices:[
+  "Reporting it immediately through proper communication channels",
+  "Waiting until the next patrol to confirm it",
+  "Fixing the issue personally without informing anyone",
+  "Recording the hazard privately for personal reference, to be brought up during the ship's next scheduled safety meeting instead of reporting right away"
+ ], correct:0},
+
+{q:"Why is 'roving' an essential part of the fire patrol system, rather than relying only on fixed fire detectors?",
+ choices:[
+  "Because roving patrols can physically check areas that fixed detectors might miss",
+  "Because fixed detectors are not permitted on ships",
+  "Because roving eliminates the need for fire drills",
+  "Because roving patrols mainly exist to keep crew members occupied during quiet watch periods rather than for genuine fire detection"
+ ], correct:0}
+];
+
+/* ===================== STATE ===================== */
+let quizQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let timerInterval = null;
+let timeLeft = 30;
+const TOTAL_TIME = 30;
+const CIRC = 87.96;
+let answered = false;
+
+const startScreen = document.getElementById('start-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function buildQuizSet(){
+  const shuffledQuestions = shuffle(QUESTION_BANK);
+  quizQuestions = shuffledQuestions.map(item=>{
+    const indices = [0,1,2,3];
+    const shuffledIdx = shuffle(indices);
+    const choices = shuffledIdx.map(i=>item.choices[i]);
+    const correctIndex = shuffledIdx.indexOf(item.correct);
+    return {q:item.q, choices:choices, correct:correctIndex};
+  });
+}
+
+function startQuiz(){
+  buildQuizSet();
+  currentIndex = 0;
+  score = 0;
+  startScreen.style.display='none';
+  resultScreen.style.display='none';
+  quizScreen.style.display='block';
+  loadQuestion();
+}
+
+function loadQuestion(){
+  answered = false;
+  const item = quizQuestions[currentIndex];
+  document.getElementById('q-counter').textContent = `Question ${currentIndex+1} / ${quizQuestions.length}`;
+  document.getElementById('progress-fill').style.width = `${(currentIndex/quizQuestions.length)*100}%`;
+  document.getElementById('q-text').textContent = item.q;
+
+  const lettersEl = ['A','B','C','D'];
+  const choicesDiv = document.getElementById('choices');
+  choicesDiv.innerHTML='';
+  item.choices.forEach((choiceText, idx)=>{
+    const div = document.createElement('div');
+    div.className='choice';
+    div.innerHTML = `<span class="letter">${lettersEl[idx]}</span><span>${choiceText}</span>`;
+    div.addEventListener('click', ()=>selectAnswer(idx));
+    choicesDiv.appendChild(div);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className='feedback';
+  fb.textContent='';
+  document.getElementById('next-btn').style.display='none';
+
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft = TOTAL_TIME;
+  document.getElementById('timer-num').textContent = timeLeft;
+  const circle = document.getElementById('timer-circle');
+  circle.style.stroke = 'var(--teal-light)';
+  circle.style.strokeDashoffset = 0;
+
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    document.getElementById('timer-num').textContent = Math.max(timeLeft,0);
+    const offset = CIRC * (1 - timeLeft/TOTAL_TIME);
+    circle.style.strokeDashoffset = offset;
+    if(timeLeft <= 10){
+      circle.style.stroke = 'var(--danger)';
+    }
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      if(!answered){
+        timeUp();
+      }
+    }
+  },1000);
+}
+
+function timeUp(){
+  answered = true;
+  const item = quizQuestions[currentIndex];
+  const choiceDivs = document.querySelectorAll('.choice');
+  choiceDivs.forEach((div,idx)=>{
+    div.classList.add('disabled');
+    if(idx===item.correct) div.classList.add('correct');
+    else div.classList.add('dim');
+  });
+  const fb = document.getElementById('feedback');
+  fb.className='feedback show no';
+  fb.textContent = "Time's up! The correct answer is highlighted above.";
+  document.getElementById('next-btn').style.display='inline-block';
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  const item = quizQuestions[currentIndex];
+  const choiceDivs = document.querySelectorAll('.choice');
+  choiceDivs.forEach((div,i)=>{
+    div.classList.add('disabled');
+    if(i===item.correct) div.classList.add('correct');
+    else if(i===idx) div.classList.add('wrong');
+    else div.classList.add('dim');
+  });
+  const fb = document.getElementById('feedback');
+  if(idx===item.correct){
+    score++;
+    fb.className='feedback show ok';
+    fb.textContent = "Correct! Well spotted.";
+  } else {
+    fb.className='feedback show no';
+    fb.textContent = "Not quite. Review the highlighted correct answer before moving on.";
+  }
+  document.getElementById('next-btn').style.display='inline-block';
+}
+
+function nextQuestion(){
+  currentIndex++;
+  if(currentIndex >= quizQuestions.length){
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults(){
+  clearInterval(timerInterval);
+  quizScreen.style.display='none';
+  resultScreen.style.display='block';
+  document.getElementById('progress-fill').style.width='100%';
+  const pct = Math.round((score/quizQuestions.length)*100);
+  document.getElementById('score-pct').textContent = pct+'%';
+  document.getElementById('score-frac').textContent = `${score} / ${quizQuestions.length}`;
+  let msg;
+  if(pct>=90) msg = "Excellent watchkeeping! You're ready to stand a confident, well-communicated watch.";
+  else if(pct>=75) msg = "Good work. Review the items you missed, especially on communication equipment, then try again.";
+  else if(pct>=50) msg = "You're getting there. Go back to your notes on watchkeeping and shipboard communication, then retry.";
+  else msg = "Keep studying the module — focus on watch procedures, steering modes, and communication equipment before your next attempt.";
+  document.getElementById('result-msg').textContent = msg;
+}
+
+document.getElementById('start-btn').addEventListener('click', startQuiz);
+document.getElementById('next-btn').addEventListener('click', nextQuestion);
+document.getElementById('retry-btn').addEventListener('click', startQuiz);
+</script>
+</body>
+</html>
